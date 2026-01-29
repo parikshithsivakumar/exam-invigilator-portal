@@ -1,54 +1,176 @@
-# Secure Attendance System (Flask)
+# 📊 Credit Risk Prediction System – Home Credit Project
 
-🔧 **Short description**
-A lightweight Flask-based attendance validation system for exams that uses encrypted QR codes, IPFS (via Pinata), and NFC redirector links. This repository is prepared for professional use with environment-driven configuration, tests, and CI.
+<div align="center">
 
-## Features ✅
-- Role-based access (admin, invigilator, student)
-- Encrypted QR payloads (AES-CBC)
-- IPFS upload/unpin via Pinata
-- Invigilator QR scanner (browser camera)
-- Configurable via environment variables for secure deployment
+![Credit Risk](https://img.shields.io/badge/Credit%20Risk-Analytics-2563eb?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![Statistics](https://img.shields.io/badge/Statistical%20ML-Explainable-16a34a?style=for-the-badge)
+![Finance](https://img.shields.io/badge/Finance-Regulator%20Friendly-7c3aed?style=for-the-badge)
 
-## Quick start 🚀
-1. Create and activate a virtual environment (recommended):
-   python -m venv .venv
-   .venv\Scripts\activate   # Windows
+*A statistically validated and interpretable credit risk prediction framework*
 
-2. Install dependencies:
-   pip install -r requirements.txt
+[Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Results](#-results--analysis) • [Contributing](#-contributing)
 
-3. Copy environment template and edit:
-   cp .env.example .env
-   # Edit .env and add your PINATA keys, AES key (hex), and secret key.
+</div>
 
-4. Run tests:
-   pytest
+---
 
-5. Run the app (dev):
-   set FLASK_DEBUG=True
-   python app.py
+## 📑 Table of Contents
 
-## Environment variables (important) 🔒
-- PINATA_API_KEY - Pinata API key
-- PINATA_SECRET_API_KEY - Pinata secret key
-- REDIRECTOR_APP_BASE_URL - Hosted redirector page base URL
-- FLASK_SECRET_KEY - Flask session secret key
-- AES_KEY_HEX - AES encryption key (hex string, 16/24/32 bytes)
-- FLASK_DEBUG - set to True for debug mode during development
-- PORT - port to run the Flask app
-- SESSION_COOKIE_SECURE - set to True in production when serving over HTTPS
+- [Overview](#-overview)
+- [Features](#-features)
+- [Technology Stack](#-technology-stack)
+- [Project Structure](#-project-structure)
+- [Dataset](#-dataset)
+- [Installation](#-installation)
+- [Usage](#-usage)
+- [Results & Analysis](#-results--analysis)
+- [Statistical Validation](#-statistical-validation)
+- [Future Scope](#-future-scope)
+- [Contributing](#-contributing)
+- [License](#-license)
 
-> Note: Do NOT store secrets in the repository. Use environment variables or a secrets manager.
+---
 
-## Tests & CI ✅
-- Tests are implemented using pytest in `tests/`.
-- GitHub Actions workflow is included at `.github/workflows/ci.yml` to run tests on push and pull requests.
+## 🎯 Overview
 
-## Security notes ⚠️
-- Replace the demo AES key by setting `AES_KEY_HEX` before deploying.
-- Rotate Pinata keys if they were previously leaked.
-- Consider adding CSRF protection and HTTPS session cookie enforcement for production.
+This project presents a **hybrid and interpretable credit risk prediction system** built using the **Home Credit Default Risk dataset**. The goal is to accurately predict borrower default risk while maintaining **statistical rigor, transparency, and auditability**, which are essential in regulated financial environments.
 
-## License
-MIT — see `LICENSE`.
+Unlike black-box machine learning approaches, this system integrates **classical statistical techniques** with machine learning to provide **explainable and reliable credit risk scores**.
+
+---
+
+## ✨ Features
+
+### 📉 Dimensionality Reduction
+- Principal Component Analysis (PCA) to handle high-dimensional financial data
+- Reduces 100+ correlated features to 23 orthogonal components
+- Retains approximately 90% of total variance
+
+### 🧩 Borrower Segmentation
+- Hierarchical (Agglomerative) Clustering on PCA-transformed data
+- Identifies meaningful borrower groups with shared risk characteristics
+- Dendrogram-based cluster selection
+
+### 📊 Statistical Validation
+- One-way ANOVA to validate cluster separability
+- Cronbach’s Alpha to assess feature reliability
+- Ensures statistical significance and internal consistency
+
+### 📐 Interpretable Risk Models
+- Linear Discriminant Analysis (LDA)
+- Quadratic Discriminant Analysis (QDA)
+- Logistic Regression as a baseline comparison
+
+### 📈 Bayesian Risk Estimation
+- Gaussian Naïve Bayes for probabilistic default prediction
+- Outputs posterior probability of default
+- Enables threshold-based risk decisions
+
+---
+
+## 🛠 Technology Stack
+
+### Core Technologies
+- **Python** – Primary programming language
+- **NumPy & Pandas** – Data manipulation and analysis
+- **Scikit-Learn** – PCA, clustering, and classification models
+- **SciPy** – Statistical testing (ANOVA)
+- **Matplotlib / Seaborn** – Data visualization
+
+### Development Environment
+- Jupyter Notebook / Google Colab
+- Conda / pip for dependency management
+
+---
+
+## 📁 Project Structure
+
+```text
+.
+├── Team_4_Code.ipynb          # Main project notebook
+├── Dataset/                  # Dataset directory (excluded from Git)
+│   ├── application_data.csv
+│   └── previous_application.csv
+├── requirements.txt          # pip dependencies
+├── environment.yml           # conda environment (optional)
+├── README.md                 # Project documentation
+├── LICENSE                   # License file
+└── .gitignore                # Dataset and environment exclusions
+```
+---
+
+## 🗂 Dataset
+
+- **Source:** Home Credit Default Risk Dataset
+- **Records:** ~300,000 loan applicants
+- **Features:** 100+ demographic, financial, and credit-history attributes
+- **Target Variable:** Loan Default (0 = Non-default, 1 = Default)
+
+### Data Handling
+- The dataset is excluded from the repository due to size constraints
+- Place the dataset files inside the `Dataset/` folder:
+  - application_data.csv
+  - previous_application.csv
+
+---
+
+## 🚀 Installation
+
+### Prerequisites
+- Python 3.8 or higher
+- Jupyter Notebook or Anaconda
+
+### Setup using pip
+
+```bash
+python -m venv .venv
+.\.venv\Scripts\activate   # Windows
+pip install -r requirements.txt
+```
+
+---
+
+## ⚙️ Usage
+
+1. Place dataset CSVs inside `Dataset/`.
+2. Open `Team_4_Code.ipynb` in Jupyter or Colab.
+3. Run preprocessing cells, feature engineering, and model training.
+4. Inspect visualizations and statistical validation sections for interpretability.
+
+---
+
+## 📈 Results & Analysis
+
+- Include model performance metrics: AUC-ROC, Precision-Recall, Accuracy, F1-score.
+- Visualize PCA explained variance, clustering dendrograms, and model confusion matrices.
+- Provide a model comparison table and recommendations.
+
+---
+
+## 🔬 Statistical Validation
+
+- Report ANOVA p-values for cluster separability.
+- Provide Cronbach’s Alpha for grouped features to demonstrate internal consistency.
+- Include significance thresholds used (e.g., p < 0.05).
+
+---
+
+## 🔭 Future Scope
+
+- Incorporate SHAP or LIME for feature-level interpretability.
+- Explore time-series modeling for delinquency trajectories.
+- Build an API endpoint for serving risk scores in production.
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please fork the repo, create a branch, and submit a pull request. Include tests for new features when applicable.
+
+---
+
+## 🧾 License
+
+MIT License
