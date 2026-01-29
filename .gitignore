@@ -1,0 +1,56 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env
+.venv/
+env/
+ENV/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Editor directories and files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs and databases
+*.log
+*.sqlite3
+
+# Flask instance folder (if used)
+instance/
+
+# Sensitive or generated files
+invigilator_shares.txt
+
+# Pytest cache
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Local env files
+.env.local
+.env.*.local
+
+# Coverage
+.coverage
+coverage.xml
+
+# pipenv
+Pipfile.lock
+
+# wheel
+*.whl

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Portal - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Dark gradient background */
+            background-color: #111827; /* Fallback Tailwind gray-900 */
+            background-image: linear-gradient(135deg, White 0%, White 100%); /* Dark blue/gray gradient */
+            color: #d1d5db; /* Tailwind gray-300 for base text */
+        }
+
+        .login-card-dark-modern {
+            background-color: rgba(31, 41, 55, 0.7); /* Tailwind gray-800 with opacity for a semi-transparent feel */
+            backdrop-filter: blur(10px) saturate(150%); /* Glassmorphism effect */
+            border: 1px solid rgba(55, 65, 81, 0.3); /* Subtle border */
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.35); /* Deeper shadow for floating effect */
+            border-radius: 0.75rem; /* lg rounded corners */
+        }
+        .login-title-dark-modern {
+            color: #f9fafb; /* Tailwind gray-50, very light for title */
+            font-weight: 700; /* bold */
+            font-size: 2rem; /* text-3xl */
+            letter-spacing: -0.025em; 
+        }
+        .subtitle-dark-modern {
+            color: #9ca3af; /* Tailwind gray-400 */
+        }
+        .label-dark-modern {
+            color: #d1d5db; /* Tailwind gray-300 */
+            font-weight: 500; /* medium */
+            font-size: 0.875rem; /* text-sm */
+        }
+        .login-input-dark-modern {
+            background-color: rgba(55, 65, 81, 0.8) !important; /* Tailwind gray-700 with opacity */
+            border: 1px solid rgba(75, 85, 99, 0.7) !important; /* Tailwind gray-600 border */
+            color: #f3f4f6 !important; /* Tailwind gray-100 text */
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 0.85rem 1rem; /* Slightly more padding */
+            transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.2s ease-in-out;
+        }
+        .login-input-dark-modern::placeholder {
+            color: #9ca3af; /* Tailwind gray-400 */
+        }
+        .login-input-dark-modern:focus {
+            border-color: #0ea5e9 !important; /* Bright Sky Blue accent - Tailwind sky-500 */
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25); /* Subtle accent ring */
+            background-color: rgba(75, 85, 99, 0.9) !important; /* Slightly more opaque on focus */
+        }
+        .primary-button-dark-modern {
+            background-color: #0ea5e9; /* Bright Sky Blue accent - Tailwind sky-500 */
+            color: #ffffff; /* White text for contrast */
+            font-weight: 600; /* semibold */
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 0.85rem 1rem;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            box-shadow: 0 4px 15px -5px rgba(14, 165, 233, 0.5);
+        }
+        .primary-button-dark-modern:hover {
+            background-color: #0284c7; /* Darker Sky Blue - Tailwind sky-600 */
+            transform: translateY(-2px); /* Slight lift on hover */
+        }
+        .primary-button-dark-modern:active {
+            transform: translateY(0px);
+            box-shadow: 0 2px 10px -3px rgba(14, 165, 233, 0.4);
+        }
+        .link-dark-modern {
+            color: #38bdf8; /* Lighter Sky Blue for links - Tailwind sky-400 */
+            font-weight: 500; /* medium */
+        }
+        .link-dark-modern:hover {
+            color: #7dd3fc; /* Even lighter Sky Blue - Tailwind sky-300 */
+            text-decoration: underline;
+        }
+
+        /* Flash message styling - adapted for dark theme */
+        .alert-slide-down {
+            animation: slideDown 0.5s ease-out forwards;
+            overflow: hidden;
+        }
+        @keyframes slideDown {
+            from { max-height: 0; opacity: 0; transform: translateY(-20px); }
+            to { max-height: 200px; opacity: 1; transform: translateY(0); }
+        }
+        .flash-message-base {
+            transition: opacity 0.5s ease, transform 0.5s ease, max-height 0.5s ease, padding 0.3s ease, margin 0.3s ease;
+            border-radius: 0.5rem; /* rounded-lg */
+            font-size: 0.875rem; /* text-sm */
+            border-width: 1px;
+            border-style: solid;
+        }
+        .flash-message-base.success {
+            background-color: rgba(16, 185, 129, 0.1); /* Tailwind green-500 with low opacity bg */
+            border-color: rgba(16, 185, 129, 0.4); 
+            color: #a7f3d0; /* Tailwind green-200 text */
+        }
+        .flash-message-base.error {
+            background-color: rgba(239, 68, 68, 0.1); /* Tailwind red-500 with low opacity bg */
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #fca5a5; /* Tailwind red-300 text */
+        }
+        .flash-message-base.warning {
+            background-color: rgba(245, 158, 11, 0.1); /* Tailwind amber-500 with low opacity bg */
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #fcd34d; /* Tailwind amber-300 text */
+        }
+        .flash-message-base.info {
+            background-color: rgba(59, 130, 246, 0.1); /* Tailwind blue-500 with low opacity bg */
+            border-color: rgba(59, 130, 246, 0.4);
+            color: #93c5fd; /* Tailwind blue-300 text */
+        }
+        .project_name_copyright {
+            color: #38bdf8; /* Tailwind gray-400 */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 selection:bg-sky-500 selection:text-white">
+    <div class="login-card-dark-modern w-full max-w-md p-8 sm:p-10"> 
+        <div class="text-center mb-10">
+            <svg class="w-16 h-16 mx-auto mb-5 text-sky-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+            </svg>
+            <h1 class="login-title-dark-modern">System Access</h1> 
+            <p class="subtitle-dark-modern text-sm mt-2">Securely log in to continue.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div id="flash-message-{{ loop.index }}" class="flash-message-base alert-slide-down mb-6 p-4
+                        {% if category == 'success' %} success
+                        {% elif category == 'error' %} error
+                        {% elif category == 'warning' %} warning
+                        {% else %} info
+                        {% endif %}"
+                        role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login_route') }}" class="space-y-6">
+            <div>
+                <label for="username" class="label-dark-modern block mb-1.5">Identity / UID</label>
+                <input type="text" name="username" id="username" required
+                       class="login-input-dark-modern w-full text-sm focus:outline-none"
+                       placeholder="Enter your unique identifier">
+            </div>
+            <div>
+                <label for="password" class="label-dark-modern block mb-1.5">Access Code / Password</label>
+                <input type="password" name="password" id="password" required
+                       class="login-input-dark-modern w-full text-sm focus:outline-none"
+                       placeholder="Enter your secure password">
+            </div>
+            <button type="submit"
+                    class="primary-button-dark-modern w-full text-sm
+                           focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-sky-400">
+                Log In Securely
+            </button>
+        </form>
+
+        <!-- <div class="mt-8 text-center text-sm">
+            <a href="#" class="link-dark-modern">Can't access your account?</a>
+        </div> -->
+        <p class="project_name_copyright text-center text-xs mt-12">
+            Secure Attendance System &copy; <span id="currentYear"></span>
+        </p>
+    </div>
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        
+        const flashMessages = document.querySelectorAll('.flash-message-base');
+        flashMessages.forEach(flashMessage => {
+            setTimeout(() => {
+                flashMessage.style.opacity = '0';
+                flashMessage.style.transform = 'translateY(-10px)';
+                flashMessage.style.maxHeight = '0';
+                flashMessage.style.paddingTop = '0';
+                flashMessage.style.paddingBottom = '0';
+                flashMessage.style.marginTop = '0';
+                flashMessage.style.marginBottom = '0';
+                setTimeout(() => flashMessage.remove(), 600);
+            }, 7000); 
+        });
+    </script>
+</body>
+</html>

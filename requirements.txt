@@ -1,0 +1,10 @@
+Flask>=2.2
+pycryptodome>=3.17
+pillow>=9.0
+pyqrcode>=1.2.1
+requests>=2.28
+python-dotenv>=1.0
+pytest>=7.0
+# Dev tools (optional)
+black>=23.0
+flake8>=6.0

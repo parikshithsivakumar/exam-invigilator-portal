@@ -1,0 +1,83 @@
+{
+  "22038": {
+    "name": "Nishanth Reddy Kuraku",
+    "student_id": "BL.EN.U4CSE22038",
+    "class": "CSE-A",
+    "nfc_uid": "123456789ABCDEF",
+    "assigned_exam_hall": "Hall A",
+    "email": "nishanth.kuraku@example.com",
+    "phone": "555-0101"
+  },
+  "22045": {
+    "name": "Parikshith Sivakumar",
+    "student_id": "BL.EN.U4CSE22045",
+    "class": "CSE-A",
+    "nfc_uid": "987654321FEDCBA",
+    "assigned_exam_hall": "Hall B",
+    "email": "parikshith.siva@example.com",
+    "phone": "555-0102"
+  },
+  "22009": {
+    "name": "Aditya Elango",
+    "student_id": "BL.EN.U4CSE22009",
+    "class": "CSE-B",
+    "nfc_uid": "1122334455667788",
+    "assigned_exam_hall": "Hall C",
+    "email": "aditya.elango@example.com",
+    "phone": "555-0103"
+  },
+  "22078": {
+    "name": "Priya Sharma",
+    "student_id": "BL.EN.U4AIM22050",
+    "class": "AIML-A",
+    "nfc_uid": "AABBCCDDEEFF0011",
+    "assigned_exam_hall": "Room 101",
+    "email": "priya.sharma@example.com",
+    "phone": "555-0104"
+  },
+  "22031": {
+    "name": "Rohan Mehta",
+    "student_id": "BL.EN.U4ECE22051",
+    "class": "ECE-B",
+    "nfc_uid": "FFEEDDCCBBAA9988",
+    "assigned_exam_hall": "Hall B",
+    "email": "rohan.mehta@example.com",
+    "phone": "555-0105"
+  },
+  "22057": {
+    "name": "Sneha Thejassu Raghavan",
+    "student_id": "BL.EN.U4CSE22057",
+    "class": "CSE-B",
+    "nfc_uid": "ABC123456789",
+    "assigned_exam_hall": "Hall C",
+    "email": "sneha.raghav@example.com",
+    "phone": "555-0106"
+  },
+  "22006": {
+    "name": "Ananya Ganapathi",
+    "student_id": "BL.EN.U4CSE22006",
+    "class": "CSE-B",
+    "nfc_uid": "HELLO12345678",
+    "assigned_exam_hall": "Hall A",
+    "email": "ananya.ganapathi@example.com",
+    "phone": "555-0106"
+  },
+  "22025": {
+    "name": "Hardik Gupta",
+    "student_id": "BL.EN.U4CSE22025",
+    "class": "CSE-A",
+    "nfc_uid": "XYZ987654321",
+    "assigned_exam_hall": "Hall B",
+    "email": "hardik.gupta@example.com",
+    "phone": "555-0106"
+  },
+  "22052": {
+    "name": "Deivanai S",
+    "student_id": "BL.EN.U4CSE22052",
+    "class": "CSE-A",
+    "nfc_uid": "ABCDEFGHIJK",
+    "assigned_exam_hall": "Room 101",
+    "email": "deivanai.s@example.com",
+    "phone": "555-0106"
+  }
+}

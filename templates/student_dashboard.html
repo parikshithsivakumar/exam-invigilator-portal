@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Attendance System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f9fafb; } /* Tailwind gray-50 */
+        .card { background-color: white; border-radius: 0.75rem; box-shadow: 0 4px_6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); }
+        .detail-label { color: #4b5563; } /* Tailwind gray-600 */
+        .detail-value { color: #1f2937; font-weight: 500; } /* Tailwind gray-800 */
+    </style>
+</head>
+<body class="text-gray-800 selection:bg-sky-500 selection:text-white">
+
+    <header class="bg-slate-800 text-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-user-graduate fa-lg text-blue-400 mr-3"></i>
+                    <h1 class="text-xl sm:text-2xl font-semibold">Student Portal</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-slate-200 hidden sm:inline">Student: <strong class="font-medium text-white">{{ username }}</strong></span>
+                    <a href="{{ url_for('logout_route') }}" 
+                       class="px-3 py-2 text-sm font-medium bg-red-600 hover:bg-red-400 rounded-md transition-colors">
+                       <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="max-w-2xl mx-auto">
+            <div class="card p-6 md:p-8">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-6 border-b pb-4">My Information</h2>
+                
+                {% if student %}
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-sm detail-label">Full Name:</p>
+                        <p class="text-lg detail-value">{{ student.name | default('N/A') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm detail-label">Student ID (Roll No.):</p>
+                        <p class="text-lg detail-value">{{ student.student_id | default('N/A') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm detail-label">Class:</p>
+                        <p class="text-lg detail-value">{{ student.class | default('N/A') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm detail-label">NFC UID:</p>
+                        <p class="text-lg detail-value">{{ student.nfc_uid | default('N/A') }}</p>
+                    </div>
+                     <div>
+                        <p class="text-sm detail-label">Email:</p>
+                        <p class="text-lg detail-value">{{ student.email | default('N/A') }}</p>
+                    </div>
+                     <div>
+                        <p class="text-sm detail-label">Phone:</p>
+                        <p class="text-lg detail-value">{{ student.phone | default('N/A') }}</p>
+                    </div>
+                    <div class="pt-2 mt-2 border-t">
+                        <p class="text-sm detail-label">Assigned Exam Hall:</p>
+                        {% if student.assigned_exam_hall %}
+                            <p class="text-xl font-bold text-blue-600">{{ student.assigned_exam_hall }}</p>
+                        {% else %}
+                            <p class="text-lg text-orange-600 font-medium">Not Yet Assigned</p>
+                            <p class="text-xs text-gray-500">Please check back later or contact administration if exams are near.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-red-500">Could not load your details. Please try logging in again or contact support.</p>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+    
+    <footer class="text-center py-6 mt-8 border-t border-gray-200">
+        <p class="text-xs text-gray-500">&copy; <span id="currentYearStudent"></span> Secure Attendance System. Student View.</p>
+    </footer>
+
+    <script>
+        document.getElementById('currentYearStudent').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>

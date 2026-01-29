@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invigilator Dashboard - Attendance System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .card { background-color: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); }
+        #qr-reader { border: 2px dashed #cbd5e1; border-radius: 0.5rem; overflow: hidden; } /* Tailwind gray-300 */
+        #qr-reader video { display: block; } /* Ensure video fills the reader element */
+        .spinner {
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border-left-color: #2563eb; /* Tailwind blue-600 */
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .toast-message {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.9rem;
+            z-index: 1050;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 3px 15px rgba(0,0,0,0.15);
+        }
+        .toast-message.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast-message.success { background-color: #10b981; }
+        .toast-message.error { background-color: #ef4444; }
+        .toast-message.info { background-color: #3b82f6; }
+        select {
+            appearance: none; -webkit-appearance: none; -moz-appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20fill%3D%22%236b7280%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25em 1.25em;
+            padding-right: 2.5rem; 
+        }
+    </style>
+</head>
+<body class="text-gray-800 selection:bg-blue-500 selection:text-white">
+
+    <header class="bg-slate-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-chalkboard-teacher fa-lg text-sky-400 mr-3"></i>
+                    <h1 class="text-xl sm:text-2xl font-semibold">Invigilator Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-slate-300 hidden sm:inline">Invigilator: <strong class="font-medium text-white">{{ username }}</strong></span>
+                    <a href="{{ url_for('logout_route') }}" 
+                       class="px-3 py-2 text-sm font-medium bg-red-600 hover:bg-red-500 rounded-md transition-colors">
+                       <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="card p-6 md:p-8">
+            <h2 class="text-xl font-semibold text-gray-700 mb-2">Student Attendance Validation</h2>
+            <p class="text-sm text-gray-500 mb-6">Select your invigilation hall and then scan student QR codes.</p>
+
+            <div class="mb-6">
+                <label for="invigilatorHallSelector" class="block text-sm font-medium text-gray-700 mb-1">Select Your Invigilation Hall:</label>
+                <select id="invigilatorHallSelector" name="invigilator_hall" class="mt-1 block w-full max-w-md pl-3 pr-10 py-2.5 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                    <option value="">-- Select Hall --</option>
+                    {% for hall in available_exam_halls %}
+                        <option value="{{ hall }}">{{ hall }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button id="startScanButton" class="mb-4 inline-flex items-center justify-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                <i class="fas fa-camera mr-2"></i>Start QR Scan
+            </button>
+            <button id="stopScanButton" class="mb-4 hidden inline-flex items-center justify-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                <i class="fas fa-stop-circle mr-2"></i>Stop Scan
+            </button>
+            
+            <div id="scannerUiContainer" class="mt-4">
+                 <div id="qr-reader" class="w-full md:w-3/4 lg:w-1/2 mx-auto"></div>
+                 <p id="qr-reader-status" class="text-center text-sm text-gray-500 mt-2"></p>
+            </div>
+
+            <div id="validationResultArea" class="mt-6 p-4 bg-gray-50 rounded-md border border-gray-200 hidden">
+                <h3 class="text-lg font-medium text-gray-900 mb-2">Validation Status:</h3>
+                <pre id="scanResult" class="text-sm whitespace-pre-wrap break-all p-3 bg-slate-800 text-slate-200 rounded-md font-mono"></pre>
+                <div id="studentDetailsScanned" class="mt-3 text-sm">
+                    <p><strong>Name:</strong> <span id="scannedName"></span></p>
+                    <p><strong>Student ID:</strong> <span id="scannedStudentId"></span></p>
+                    <p><strong>Assigned Hall in QR:</strong> <span id="scannedAssignedHall"></span></p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <div id="toast-container"></div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const invigilatorHallSelector = document.getElementById('invigilatorHallSelector');
+        const startScanButton = document.getElementById('startScanButton');
+        const stopScanButton = document.getElementById('stopScanButton');
+        const qrReaderElement = document.getElementById('qr-reader');
+        const qrReaderStatus = document.getElementById('qr-reader-status');
+        const validationResultArea = document.getElementById('validationResultArea');
+        const scanResult = document.getElementById('scanResult');
+        
+        const scannedName = document.getElementById('scannedName');
+        const scannedStudentId = document.getElementById('scannedStudentId');
+        const scannedAssignedHall = document.getElementById('scannedAssignedHall');
+        const studentDetailsScannedDiv = document.getElementById('studentDetailsScanned');
+
+        let html5QrCode = null;
+        let currentInvigilatorHall = "";
+
+        invigilatorHallSelector.addEventListener('change', function() {
+            currentInvigilatorHall = this.value;
+            if (currentInvigilatorHall) {
+                startScanButton.disabled = false;
+                qrReaderStatus.textContent = "Ready to scan for hall: " + currentInvigilatorHall;
+            } else {
+                startScanButton.disabled = true;
+                qrReaderStatus.textContent = "Please select your invigilation hall first.";
+                if (html5QrCode && html5QrCode.isScanning) {
+                    stopScanning();
+                }
+            }
+            validationResultArea.classList.add('hidden'); // Clear previous results
+        });
+
+        startScanButton.addEventListener('click', function() {
+            if (!currentInvigilatorHall) {
+                showToast("Please select your invigilation hall first.", "error");
+                return;
+            }
+            startScanning();
+        });
+        
+        stopScanButton.addEventListener('click', function() {
+            stopScanning();
+        });
+
+        function startScanning() {
+            validationResultArea.classList.add('hidden');
+            studentDetailsScannedDiv.classList.add('hidden');
+            scanResult.textContent = "";
+
+            if (!html5QrCode) {
+                 html5QrCode = new Html5Qrcode("qr-reader");
+            }
+
+            // Check for camera permissions and available cameras
+            Html5Qrcode.getCameras().then(devices => {
+                if (devices && devices.length) {
+                    // Use the rear camera if available, otherwise the first camera
+                    const cameraId = devices.find(d => d.label.toLowerCase().includes('back'))?.id || devices[0].id;
+                    
+                    html5QrCode.start(
+                        cameraId, 
+                        {
+                            fps: 10,    // Optional, frame per second for qr code scanning
+                            qrbox: { width: 250, height: 250 }  // Optional, if you want bounded box UI
+                        },
+                        onScanSuccess,
+                        onScanFailure)
+                    .then(() => {
+                        qrReaderStatus.textContent = "QR Scanner Started. Point camera at a QR code.";
+                        startScanButton.classList.add('hidden');
+                        stopScanButton.classList.remove('hidden');
+                        qrReaderElement.classList.remove('border-gray-300');
+                        qrReaderElement.classList.add('border-blue-500');
+                    })
+                    .catch(err => {
+                        console.error("Error starting QR scanner:", err);
+                        qrReaderStatus.textContent = "Error starting scanner: " + err;
+                        showToast("Could not start QR scanner. Check camera permissions.", "error");
+                    });
+                } else {
+                    qrReaderStatus.textContent = "No cameras found on this device.";
+                    showToast("No cameras found.", "error");
+                }
+            }).catch(err => {
+                console.error("Error getting cameras:", err);
+                qrReaderStatus.textContent = "Error accessing cameras: " + err;
+                showToast("Error accessing cameras. Please allow camera access.", "error");
+            });
+        }
+
+        function stopScanning() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    qrReaderStatus.textContent = "Scanner stopped. Select hall and click 'Start Scan'.";
+                    startScanButton.classList.remove('hidden');
+                    stopScanButton.classList.add('hidden');
+                    qrReaderElement.classList.remove('border-blue-500');
+                    qrReaderElement.classList.add('border-gray-300');
+                }).catch(err => {
+                    console.error("Error stopping scanner:", err);
+                    qrReaderStatus.textContent = "Error stopping scanner: " + err;
+                });
+            } else {
+                 qrReaderStatus.textContent = "Scanner is not active.";
+                 startScanButton.classList.remove('hidden');
+                 stopScanButton.classList.add('hidden');
+            }
+        }
+
+        async function onScanSuccess(decodedText, decodedResult) {
+            // Handle the scanned code as required.
+            console.log(`Code matched = ${decodedText}`, decodedResult);
+            qrReaderStatus.textContent = "QR Code Detected! Processing...";
+            // Optionally stop scanning after one successful scan
+            // stopScanning(); 
+            
+            validationResultArea.classList.remove('hidden');
+            scanResult.textContent = "Processing scanned QR data...";
+            studentDetailsScannedDiv.classList.add('hidden');
+
+            try {
+                const response = await fetch("{{ url_for('invigilator_validate_qr_scan_route') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        // Add CSRF token header if you implement CSRF protection in Flask
+                    },
+                    body: JSON.stringify({ 
+                        qrScannedData: decodedText,
+                        invigilatorHall: currentInvigilatorHall
+                    })
+                });
+                const result = await response.json();
+                
+                scanResult.textContent = result.message;
+                scanResult.className = 'text-sm whitespace-pre-wrap break-all p-3 rounded-md font-mono '; // Reset classes
+                if (result.status === 'success') {
+                    scanResult.classList.add('bg-green-600', 'text-white');
+                } else if (result.status === 'error') {
+                    scanResult.classList.add('bg-red-600', 'text-white');
+                } else { // info or other
+                    scanResult.classList.add('bg-blue-600', 'text-white');
+                }
+
+                if (result.details) {
+                    scannedName.textContent = result.details.name || 'N/A';
+                    scannedStudentId.textContent = result.details.student_id || 'N/A';
+                    scannedAssignedHall.textContent = result.details.assigned_exam_hall || 'N/A';
+                    studentDetailsScannedDiv.classList.remove('hidden');
+                }
+                 // Restart scanning for next student after a short delay
+                setTimeout(() => {
+                    if (html5QrCode && html5QrCode.isScanning) { // Check if still in scanning mode
+                         qrReaderStatus.textContent = "Ready for next scan...";
+                    } else if (currentInvigilatorHall) { // If stopped, but hall selected, offer to restart
+                        qrReaderStatus.textContent = "Scan complete. Click 'Start Scan' for next student.";
+                    }
+                }, 2000);
+
+
+            } catch (error) {
+                console.error("Error sending QR data to server:", error);
+                scanResult.textContent = "Error processing QR data: " + error.message;
+                scanResult.className = 'text-sm whitespace-pre-wrap break-all p-3 rounded-md font-mono bg-red-600 text-white';
+            }
+        }
+
+        function onScanFailure(error) {
+            // handle scan failure, usually better to ignore and keep scanning.
+            // console.warn(`Code scan error = ${error}`);
+            // qrReaderStatus.textContent = "Scanning... No QR code found yet.";
+        }
+    });
+
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        const toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) { console.warn('Toast container not found!'); alert(message); return; }
+        const toast = document.createElement('div');
+        toast.className = `toast-message ${type}`;
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+        requestAnimationFrame(() => { toast.classList.add('show'); });
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => { if (toast.parentNode) { toast.remove(); } }, 400);
+        }, 4000);
+    }
+</script>
+</body>
+</html>

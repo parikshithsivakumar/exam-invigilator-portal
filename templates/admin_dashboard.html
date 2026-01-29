@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Attendance System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; } 
+        .card { background-color: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); }
+        .spinner {
+            border: 3px solid rgba(0, 0, 0, 0.1); width: 20px; height: 20px;
+            border-radius: 50%; border-left-color: #3b82f6; 
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .toast-message {
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%) translateY(100px); 
+            padding: 12px 20px; border-radius: 8px; color: white;
+            font-size: 0.9rem; z-index: 1050; opacity: 0;
+            transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 3px 15px rgba(0,0,0,0.15);
+        }
+        .toast-message.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast-message.success { background-color: #10b981; } 
+        .toast-message.error { background-color: #ef4444; }   
+        .toast-message.info { background-color: #3b82f6; }    
+        select {
+            appearance: none; -webkit-appearance: none; -moz-appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20fill%3D%22%236b7280%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat; background-position: right 0.75rem center;
+            background-size: 1.25em 1.25em; padding-right: 2.5rem; 
+        }
+        .ipfs-url-display { /* Now for Redirector URL */
+            background-color: #e0f2fe; /* Tailwind sky-100 */
+            border: 1px solid #bae6fd; /* Tailwind sky-200 */
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            word-break: break-all;
+            color: #075985; /* Tailwind sky-700 */
+        }
+         .flash-message-base {
+            transition: opacity 0.5s ease, transform 0.5s ease, max-height 0.5s ease, padding 0.3s ease, margin 0.3s ease;
+        }
+        .alert-slide-down {
+            animation: slideDown 0.5s ease-out forwards;
+            overflow: hidden;
+        }
+        @keyframes slideDown {
+            from { max-height: 0; opacity: 0; transform: translateY(-20px); }
+            to { max-height: 200px; opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-gray-800 selection:bg-blue-500 selection:text-white">
+
+    <header class="bg-slate-800 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-user-shield fa-lg text-blue-400 mr-3"></i>
+                    <h1 class="text-xl sm:text-2xl font-semibold">Admin Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-slate-300 hidden sm:inline">Admin: <strong class="font-medium text-white">{{ username }}</strong></span>
+                    <a href="{{ url_for('logout_route') }}" 
+                       class="px-3 py-2 text-sm font-medium bg-red-600 hover:bg-red-500 rounded-md transition-colors">
+                       <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% if (category == 'error' and 'Pinata API keys' in message) or (category == 'warning' and 'REDIRECTOR_APP_BASE_URL' in message) %}
+                    <div id="flash-message-config-{{ loop.index }}" class="flash-message-base alert-slide-down mb-6 p-4 rounded-lg text-sm 
+                        {% if category == 'error' %} bg-red-500 bg-opacity-25 border border-red-500 text-red-200 
+                        {% elif category == 'warning' %} bg-yellow-500 bg-opacity-25 border border-yellow-500 text-yellow-200
+                        {% endif %}" role="alert">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>{{ message }}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 card p-6">
+                <h2 class="text-xl font-semibold text-gray-700 mb-6 border-b pb-3">Student Management</h2>
+                
+                <div class="mb-6">
+                    <label for="studentSelector" class="block text-sm font-medium text-gray-700 mb-1">Select Student:</label>
+                    <select id="studentSelector" name="student_uid" class="mt-1 block w-full pl-3 pr-10 py-2.5 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="">-- Select a Student --</option>
+                        {% for student in student_dropdown_list %}
+                            <option value="{{ student.value }}">{{ student.text }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="studentDetailsArea" class="hidden mt-6 p-4 bg-slate-50 rounded-md border border-slate-200">
+                    <h3 class="text-lg font-medium text-gray-900 mb-3">Student Information</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        <p><strong>Name:</strong> <span id="detailName"></span></p>
+                        <p><strong>Student ID:</strong> <span id="detailStudentId"></span></p>
+                        <p><strong>Class:</strong> <span id="detailClass"></span></p>
+                        <p><strong>NFC UID:</strong> <span id="detailNfcUid"></span></p>
+                        <p><strong>Email:</strong> <span id="detailEmail"></span></p>
+                        <p><strong>Phone:</strong> <span id="detailPhone"></span></p>
+                        <p class="sm:col-span-2"><strong>Currently Assigned Hall:</strong> <span id="detailCurrentHall" class="font-semibold"></span></p>
+                    </div>
+                </div>
+
+                <form id="assignHallForm" class="mt-6 hidden">
+                    <h3 class="text-lg font-medium text-gray-900 mb-3">Assign/Update Exam Hall</h3>
+                    <input type="hidden" id="assignHallStudentUid" name="student_uid">
+                    <div>
+                        <label for="examHallSelector" class="block text-sm font-medium text-gray-700 mb-1">Select Exam Hall:</label>
+                        <select id="examHallSelector" name="exam_hall" class="mt-1 block w-full pl-3 pr-10 py-2.5 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md shadow-sm">
+                            <option value="">-- Select Hall --</option>
+                            {% for hall in available_exam_halls %}
+                                <option value="{{ hall }}">{{ hall }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="mt-4 inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <i class="fas fa-save mr-2"></i>Save Hall Assignment
+                        <div id="assignHallSpinner" class="spinner ml-2 hidden"></div>
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-1 card p-6">
+                <h2 class="text-xl font-semibold text-gray-700 mb-6 border-b pb-3">Generate & Upload QR</h2>
+                <form id="generateAndUploadQrForm" class="hidden"> <input type="hidden" id="generateQrStudentUid" name="student_uid">
+                    <p class="text-sm text-gray-600 mb-3">For: <strong id="generateQrForName"></strong></p>
+                    <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500">
+                        <i class="fas fa-cloud-upload-alt mr-2"></i>Generate & Upload QR to IPFS
+                        <div id="generateQrSpinnerAdmin" class="spinner ml-2 hidden"></div>
+                    </button>
+                </form>
+                <div id="qrDisplayArea" class="mt-6 hidden text-center">
+                    <h3 class="text-md font-medium text-gray-800 mb-2">Student QR (Admin Preview):</h3>
+                    <img id="qrImageAdmin" src="https://placehold.co/200x200/e2e8f0/94a3b8?text=QR+Code" alt="QR Code for Admin Preview" class="mx-auto max-w-full h-auto max-h-[180px] object-contain rounded border p-1 bg-white">
+                    <p class="text-xs text-gray-500 mt-1">This is a preview of the QR content.</p>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <h3 class="text-md font-medium text-gray-800 mb-2">Redirector Link for NFC Tag:</h3>
+                        <p class="text-xs text-gray-600 mb-1">Program the student's NFC tag with this URL. Tapping the tag will open this link, show a countdown, then display the QR and request its removal from IPFS.</p>
+                        <div id="redirectorUrlForNfcDisplay" class="ipfs-url-display text-left"> 
+                            <a href="#" id="redirectorLink" target="_blank" class="hover:underline"></a>
+                        </div>
+                        <button id="copyRedirectorUrlButton" class="mt-2 text-xs px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-md" title="Copy Redirector URL">
+                            <i class="far fa-copy mr-1"></i> Copy Redirector URL
+                        </button>
+                    </div>
+                    <p id="qrEncryptedPayloadRaw" class="mt-3 text-xs text-gray-400 break-all p-1 bg-gray-50 rounded" title="Raw encrypted payload (content of the QR)"></p>
+                     <p id="ipfsCidReference" class="mt-1 text-xs text-gray-400" title="IPFS CID for reference"></p>
+                </div>
+                 <div id="qrMessagePlaceholder" class="mt-4 text-center text-gray-500">
+                    <p>Select a student to manage their hall assignment and generate/upload their QR code.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container"></div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const studentSelector = document.getElementById('studentSelector');
+        const studentDetailsArea = document.getElementById('studentDetailsArea');
+        const assignHallForm = document.getElementById('assignHallForm');
+        const generateAndUploadQrForm = document.getElementById('generateAndUploadQrForm'); 
+        const qrDisplayArea = document.getElementById('qrDisplayArea');
+        const qrMessagePlaceholder = document.getElementById('qrMessagePlaceholder');
+
+        const detailName = document.getElementById('detailName');
+        const detailStudentId = document.getElementById('detailStudentId');
+        const detailClass = document.getElementById('detailClass');
+        const detailNfcUid = document.getElementById('detailNfcUid');
+        const detailEmail = document.getElementById('detailEmail');
+        const detailPhone = document.getElementById('detailPhone');
+        const detailCurrentHall = document.getElementById('detailCurrentHall');
+        
+        const assignHallStudentUidInput = document.getElementById('assignHallStudentUid');
+        const examHallSelector = document.getElementById('examHallSelector');
+        const generateQrStudentUidInput = document.getElementById('generateQrStudentUid');
+        const generateQrForName = document.getElementById('generateQrForName');
+
+        const qrImageAdmin = document.getElementById('qrImageAdmin');
+        const redirectorLink = document.getElementById('redirectorLink'); 
+        const copyRedirectorUrlButton = document.getElementById('copyRedirectorUrlButton'); 
+        const qrEncryptedPayloadRaw = document.getElementById('qrEncryptedPayloadRaw');
+        const ipfsCidReference = document.getElementById('ipfsCidReference');
+
+
+        const assignHallSpinner = document.getElementById('assignHallSpinner');
+        const generateQrSpinnerAdmin = document.getElementById('generateQrSpinnerAdmin');
+
+        studentSelector.addEventListener('change', async function() {
+            const studentUid = this.value;
+            qrDisplayArea.classList.add('hidden'); 
+            qrEncryptedPayloadRaw.textContent = '';
+            redirectorLink.textContent = ''; 
+            redirectorLink.href = '#';
+            ipfsCidReference.textContent = '';
+
+
+            if (studentUid) {
+                qrMessagePlaceholder.classList.add('hidden');
+                try {
+                    const response = await fetch(`/admin/get_student_details/${studentUid}`);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const data = await response.json();
+
+                    if (data.error) {
+                       showToast(data.error, 'error');
+                       studentDetailsArea.classList.add('hidden');
+                       assignHallForm.classList.add('hidden');
+                       generateAndUploadQrForm.classList.add('hidden');
+                       return;
+                    }
+
+                    detailName.textContent = data.name || 'N/A';
+                    detailStudentId.textContent = data.student_id || 'N/A';
+                    detailClass.textContent = data.class || 'N/A';
+                    detailNfcUid.textContent = data.nfc_uid || 'N/A';
+                    detailEmail.textContent = data.email || 'N/A';
+                    detailPhone.textContent = data.phone || 'N/A';
+                    detailCurrentHall.textContent = data.assigned_exam_hall || 'Not Assigned';
+                    
+                    studentDetailsArea.classList.remove('hidden');
+                    
+                    assignHallStudentUidInput.value = studentUid;
+                    examHallSelector.value = data.assigned_exam_hall || ""; 
+                    assignHallForm.classList.remove('hidden');
+
+                    generateQrStudentUidInput.value = studentUid;
+                    generateQrForName.textContent = data.name || 'Selected Student';
+                    generateAndUploadQrForm.classList.remove('hidden');
+
+                } catch (error) {
+                    console.error("Error fetching student details:", error);
+                    showToast(`Error fetching details: ${error.message}`, 'error');
+                    studentDetailsArea.classList.add('hidden');
+                    assignHallForm.classList.add('hidden');
+                    generateAndUploadQrForm.classList.add('hidden');
+                    qrMessagePlaceholder.classList.remove('hidden');
+                }
+            } else {
+                studentDetailsArea.classList.add('hidden');
+                assignHallForm.classList.add('hidden');
+                generateAndUploadQrForm.classList.add('hidden');
+                qrDisplayArea.classList.add('hidden');
+                qrMessagePlaceholder.classList.remove('hidden');
+            }
+        });
+
+        assignHallForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            assignHallSpinner.classList.remove('hidden');
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch("{{ url_for('admin_assign_hall_route') }}", {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                showToast(result.message, result.status);
+                if (result.status === 'success') {
+                    detailCurrentHall.textContent = formData.get('exam_hall');
+                }
+            } catch (error) {
+                console.error("Error assigning hall:", error);
+                showToast('An error occurred while assigning hall.', 'error');
+            } finally {
+                assignHallSpinner.classList.add('hidden');
+            }
+        });
+
+        generateAndUploadQrForm.addEventListener('submit', async function(e) { 
+            e.preventDefault();
+            generateQrSpinnerAdmin.classList.remove('hidden');
+            qrDisplayArea.classList.add('hidden'); // Hide initially
+            const formData = new FormData(this);
+
+            console.log("Submitting QR generation form..."); // DEBUG
+
+            try {
+                const response = await fetch("{{ url_for('admin_generate_and_upload_qr_route') }}", {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                console.log("Backend response for QR generation:", result); // DEBUG: Log the entire response
+                showToast(result.message, result.status);
+
+                if (result.status === 'success') {
+                    qrImageAdmin.src = result.original_qr_image_data_url || "https://placehold.co/200x200/e2e8f0/94a3b8?text=QR+Preview"; 
+                    
+                    if (result.redirector_url_for_nfc) {
+                        redirectorLink.href = result.redirector_url_for_nfc;
+                        redirectorLink.textContent = result.redirector_url_for_nfc;
+                        console.log("Set redirectorLink href and textContent to:", result.redirector_url_for_nfc); // DEBUG
+                    } else {
+                        console.error("redirector_url_for_nfc is MISSING or empty in success response!"); // DEBUG
+                        redirectorLink.textContent = 'Error: Redirector URL not available from server.';
+                        redirectorLink.href = '#';
+                    }
+                    
+                    qrEncryptedPayloadRaw.textContent = `QR Content (Encrypted): ${result.encrypted_payload_content ? result.encrypted_payload_content.substring(0,60) : 'N/A'}...`;
+                    ipfsCidReference.textContent = `IPFS CID: ${result.ipfs_cid || 'N/A'}`;
+                    
+                    qrDisplayArea.classList.remove('hidden'); // Show the area
+                } else {
+                    console.error("QR generation failed on backend. Message:", result.message); // DEBUG
+                    qrImageAdmin.src = "https://placehold.co/200x200/fecaca/dc2626?text=Error!";
+                    redirectorLink.textContent = 'Error generating redirector link (backend error).';
+                    redirectorLink.href = '#';
+                    ipfsCidReference.textContent = '';
+                    qrDisplayArea.classList.remove('hidden'); // Show the area to display the error text
+                }
+            } catch (error) {
+                console.error("Client-side error during QR generation/upload:", error); // DEBUG
+                showToast('A client-side error occurred while generating/uploading QR.', 'error');
+                qrImageAdmin.src = "https://placehold.co/200x200/fecaca/dc2626?text=Client+Error!";
+                redirectorLink.textContent = 'Error generating redirector link (client error).';
+                redirectorLink.href = '#';
+                ipfsCidReference.textContent = '';
+                qrDisplayArea.classList.remove('hidden'); // Show the area
+            } finally {
+                generateQrSpinnerAdmin.classList.add('hidden');
+            }
+        });
+
+        copyRedirectorUrlButton.addEventListener('click', function() { 
+            const urlToCopy = redirectorLink.href;
+            if (urlToCopy && urlToCopy !== '#' && !urlToCopy.startsWith('http://127.0.0.1:5001/%7B%7B%20url_for(')) { // Avoid copying placeholder
+                navigator.clipboard.writeText(urlToCopy).then(() => {
+                    showToast('Redirector URL copied to clipboard!', 'success');
+                }).catch(err => {
+                    showToast('Failed to copy URL.', 'error');
+                    console.error('Failed to copy Redirector URL: ', err);
+                });
+            } else {
+                showToast('No valid Redirector URL to copy.', 'info');
+            }
+        });
+        
+        const configFlashMessages = document.querySelectorAll('[id^="flash-message-config-"]');
+        configFlashMessages.forEach(flashMessage => {
+            setTimeout(() => {
+                flashMessage.style.transition = 'opacity 0.5s ease, transform 0.5s ease, max-height 0.5s ease, padding 0.3s ease, margin 0.3s ease, border 0.3s ease';
+                flashMessage.style.opacity = '0';
+                flashMessage.style.transform = 'translateY(-10px)';
+                flashMessage.style.maxHeight = '0';
+                flashMessage.style.paddingTop = '0';
+                flashMessage.style.paddingBottom = '0';
+                flashMessage.style.marginTop = '0';
+                flashMessage.style.marginBottom = '0';
+                flashMessage.style.borderWidth = '0';
+                setTimeout(() => flashMessage.remove(), 600);
+            }, 12000); 
+        });
+
+    });
+
+    function showToast(message, type = 'info') {
+        const toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) { console.warn('Toast container not found!'); alert(message); return; }
+        const toast = document.createElement('div');
+        toast.className = `toast-message ${type}`;
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+        requestAnimationFrame(() => { toast.classList.add('show'); });
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => { if (toast.parentNode) { toast.remove(); } }, 400);
+        }, 5000); 
+    }
+</script>
+</body>
+</html>
